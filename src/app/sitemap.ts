@@ -32,6 +32,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/ban-do`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/tu-vi`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/gioi-thieu`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE}/lien-he`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE}/dieu-khoan`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE}/chinh-sach-bao-mat`, changeFrequency: "yearly", priority: 0.3 },
   ];
   // Chỉ đưa trang tra cứu vào sitemap khi nội dung đã được duyệt (reviewed: true).
   // lastModified lấy từ meta.updated của file nội dung tương ứng.

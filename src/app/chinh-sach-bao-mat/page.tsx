@@ -38,7 +38,16 @@ const SECTIONS: Array<{ title: string; items: string[] }> = [
       "Chúng tôi dùng Google Analytics 4 để hiểu cách mọi người dùng trang (trang được xem, nút được bấm) và cải thiện trải nghiệm.",
       "Google Analytics chỉ đặt cookie sau khi bạn bấm Đồng ý. Nếu bạn từ chối, chỉ có tín hiệu ẩn danh không dùng cookie được gửi đi.",
       "Bạn có thể đổi lựa chọn bất cứ lúc nào qua mục Cài đặt cookie ở chân trang.",
-      "Chúng tôi không dùng cookie quảng cáo và không bán dữ liệu cho bên thứ ba.",
+      "Chúng tôi không bán dữ liệu cá nhân của bạn cho bên thứ ba.",
+    ],
+  },
+  {
+    title: "Quảng cáo",
+    items: [
+      "Sao Hợp có thể hiển thị quảng cáo do Google AdSense cung cấp trên các trang tra cứu. Chúng tôi không đặt quảng cáo trên kết quả check crush và thẻ chia sẻ.",
+      "Google và các đối tác quảng cáo của Google có thể dùng cookie hoặc mã định danh thiết bị để hiển thị và đo lường quảng cáo, kể cả quảng cáo dựa trên các lần bạn truy cập trang này hoặc trang khác.",
+      "Ngày sinh, họ tên và kết quả bạn nhập hoặc xem không được chúng tôi chuyển cho Google để nhắm quảng cáo.",
+      "Bạn có thể tắt quảng cáo được cá nhân hoá tại cài đặt quảng cáo của Google (adssettings.google.com), hoặc tìm hiểu thêm tại policies.google.com/technologies/ads.",
     ],
   },
   {

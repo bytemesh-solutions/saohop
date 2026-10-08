@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GA_ID } from "@/lib/analytics";
-import { CONTACT_EMAIL, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 import { ConsentSettingsLink } from "./consent-banner";
 import { SocialLinks } from "./social-links";
 
@@ -78,13 +78,16 @@ export function SiteFooter() {
               Chính sách bảo mật
             </Link>
           </li>
-          {CONTACT_EMAIL && (
-            <li>
-              <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
-                Liên hệ
-              </a>
-            </li>
-          )}
+          <li>
+            <Link href="/dieu-khoan" className={linkClass}>
+              Điều khoản sử dụng
+            </Link>
+          </li>
+          <li>
+            <Link href="/lien-he" className={linkClass}>
+              Liên hệ
+            </Link>
+          </li>
           {GA_ID && (
             <li className="[&_button]:text-ink">
               <ConsentSettingsLink />
