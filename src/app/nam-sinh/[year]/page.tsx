@@ -1,3 +1,4 @@
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,6 +48,7 @@ export default async function BirthYearPage({ params }: PageProps<"/nam-sinh/[ye
   const good = describe(["Lục hợp", "Tam hợp"]);
   const hard = describe(["Lục xung", "Lục hại"]);
   const years = new Set(birthYearsWithContent());
+  const sameChiYears = [...years].filter((y) => y !== year && (y - year) % 12 === 0);
 
   const facts = [
     { label: "Tuổi (can chi)", value: canChi.label },
@@ -175,6 +177,41 @@ export default async function BirthYearPage({ params }: PageProps<"/nam-sinh/[ye
       <Faq id="hoi-dap" title={`Hỏi đáp về người sinh năm ${year}`} items={faq} />
 
       <CrushCta title={`Sinh năm ${year} và crush có hợp nhau không? Check ngay bằng ngày sinh của hai bạn`} />
+
+      {sameChiYears.length > 0 && (
+        <nav aria-labelledby="cung-tuoi" className="space-y-3 border-t border-line pt-8">
+          <h2 id="cung-tuoi" className="font-display text-xl font-semibold">
+            Các năm tuổi {chi.name} khác
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {sameChiYears.map((y) => (
+              <li key={y}>
+                <Link
+                  href={`/nam-sinh/${y}`}
+                  className="block rounded-full border border-line px-3 py-1.5 text-sm tabular-nums transition-colors hover:border-accent"
+                >
+                  {y}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <nav aria-label="Năm sinh khác" className="flex justify-between gap-4 border-t border-line pt-6 text-sm">
+        {years.has(year - 1) ? (
+          <Link href={`/nam-sinh/${year - 1}`} className="flex items-center gap-2 text-ink-muted hover:text-ink">
+            <IconArrowLeft size={16} aria-hidden /> Sinh năm {year - 1}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {years.has(year + 1) && (
+          <Link href={`/nam-sinh/${year + 1}`} className="flex items-center gap-2 text-ink-muted hover:text-ink">
+            Sinh năm {year + 1} <IconArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </nav>
     </article>
   );
 }

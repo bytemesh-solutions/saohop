@@ -192,6 +192,16 @@ export function getConGiapPair(slug: string) {
 
 export const conGiapPairSlugsWithContent = () => Object.keys(conGiapContent.pairs);
 
+/** 12 cặp tuổi của một con giáp (kể cả cặp cùng tuổi) đã có bài viết, xếp từ hợp nhất tới khó nhất. */
+export function conGiapPairsOf(index: number) {
+  return DIA_CHI.map((d, j) => {
+    const relation = chiRelation(index, j);
+    return { other: { ...d, index: j }, slug: conGiapPairSlug(index, j), relation, score: CHI_RELATION_SCORE[relation] };
+  })
+    .filter((p) => conGiapContent.pairs[p.slug])
+    .sort((x, y) => y.score - x.score || x.other.index - y.other.index);
+}
+
 // ---- Năm sinh ----
 
 

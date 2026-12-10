@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb, CrushCta, DeepSection, Faq, Highlight, Toc, TraitColumns } from "@/components/kb-blocks";
 import { ZodiacIcon } from "@/components/zodiac-icon";
+import { zodiacAspect } from "@/lib/engines/compatibility";
 import { ZODIAC_SIGNS } from "@/lib/engines/zodiac";
 import { getZodiac, zodiacContent, zodiacMatches, zodiacPairSlug, zodiacVariantLinks, type ZodiacMatch } from "@/lib/kb";
 import { pageSeo } from "@/lib/site";
@@ -158,6 +159,25 @@ export default async function ZodiacPage({ params }: PageProps<"/cung-hoang-dao/
           Dễ va chạm hơn với {hardest.map((m) => m.sign.name).join(" và ")} ({hardest[0].relation.toLowerCase()}), nhưng hiểu nhau thì vẫn
           vun đắp được. Điểm chỉ xét riêng cung hoàng đạo, kết quả check crush còn cộng thêm thần số học và con giáp.
         </p>
+        {/* Liên kết đủ 12 cặp của cung này (cặp cùng cung và 8 cặp còn lại) để cặp nào cũng có đường vào từ trang cung. */}
+        <div>
+          <p className="text-sm text-ink-muted">{sign.name} với các cung khác</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {[{ sign, score: zodiacAspect(sign, sign).score }, ...matches.slice(best.length)]
+              .sort((x, y) => y.score - x.score)
+              .map((m) => (
+              <li key={m.sign.slug}>
+                <Link
+                  href={`/cung-hoang-dao/cap-doi/${zodiacPairSlug(sign, m.sign)}`}
+                  className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm transition-colors hover:border-accent"
+                >
+                  {m.sign.slug === sign.slug ? `Hai ${sign.name}` : m.sign.name}
+                  <span className="font-semibold text-accent tabular-nums">{m.score}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
         <Link href={`/cung-hoang-dao/cap-doi#cd-${sign.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
           Xem {sign.name} với cả 12 cung <IconArrowRight size={16} aria-hidden />
         </Link>

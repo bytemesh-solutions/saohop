@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb, CrushCta, DeepSection, Faq, Highlight, Toc } from "@/components/kb-blocks";
 import { ZodiacIcon } from "@/components/zodiac-icon";
-import { verdictOf } from "@/lib/engines/compatibility";
+import { verdictOf, zodiacAspect } from "@/lib/engines/compatibility";
 import { getZodiacPair, ZODIAC_PAIRS, zodiacContent, zodiacMatches, zodiacPairSlug, zodiacPairsContent } from "@/lib/kb";
 import { pageSeo } from "@/lib/site";
 
@@ -64,13 +64,16 @@ export default async function ZodiacPairPage({ params }: PageProps<"/cung-hoang-
     ? [...deep.sections.map((s) => ({ id: s.id, label: s.heading })), { id: "hoi-dap", label: "Hỏi đáp" }]
     : [];
 
-  // Liên kết nội bộ: các cặp khác của hai cung này, xếp theo độ hợp.
-  const related = [a.sign, ...(same ? [] : [b.sign])].map((sign) => ({
-    sign,
-    others: zodiacMatches(sign)
-      .filter((m) => m.sign.slug !== (sign.slug === a.sign.slug ? b.sign.slug : a.sign.slug))
-      .slice(0, 5),
-  }));
+  // Liên kết nội bộ: mọi cặp khác của hai cung này (kể cả cặp cùng cung), xếp theo độ hợp.
+  // Đủ cả 11 cặp chứ không chỉ vài cặp hợp nhất, để cặp nào cũng được nhiều trang trỏ tới.
+  const related = [a.sign, ...(same ? [] : [b.sign])].map((sign) => {
+    const partner = sign.slug === a.sign.slug ? b.sign : a.sign;
+    const withSelf = { sign, relation: "", score: zodiacAspect(sign, sign).score };
+    return {
+      sign,
+      others: [withSelf, ...zodiacMatches(sign)].filter((m) => m.sign.slug !== partner.slug).sort((x, y) => y.score - x.score),
+    };
+  });
 
   return (
     <article className="space-y-12 pt-8 md:pt-12">

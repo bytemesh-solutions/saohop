@@ -195,6 +195,14 @@ export default async function ConGiapPage({ params }: PageProps<"/con-giap/[slug
             </li>
           ))}
         </ul>
+        {pairPages.has(conGiapPairSlug(chi.index, chi.index)) && (
+          <Link
+            href={`/con-giap/cap-doi/${conGiapPairSlug(chi.index, chi.index)}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
+          >
+            Hai người cùng tuổi {chi.name} có hợp nhau không? <IconArrowRight size={16} aria-hidden />
+          </Link>
+        )}
         <p className="text-sm text-ink-muted">
           Điểm chỉ xét riêng con giáp. Kết quả check crush còn cộng thêm thần số học, cung hoàng đạo và ngũ hành.
         </p>

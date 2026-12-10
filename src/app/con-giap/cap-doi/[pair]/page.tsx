@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ConGiapIcon } from "@/components/con-giap-icon";
 import { Breadcrumb, CrushCta, DeepSection, Faq, Toc } from "@/components/kb-blocks";
 import { verdictOf } from "@/lib/engines/compatibility";
-import { conGiapContent, conGiapPairSlugsWithContent, conGiapSlugsWithContent, getConGiapPair } from "@/lib/kb/con-giap";
+import { conGiapContent, conGiapPairsOf, conGiapPairSlugsWithContent, conGiapSlugsWithContent, getConGiapPair } from "@/lib/kb/con-giap";
 import { pageSeo } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -65,6 +65,11 @@ export default async function ConGiapPairPage({ params }: PageProps<"/con-giap/c
     ...article.deep.faq,
   ];
   const toc = [...article.deep.sections.map((s) => ({ id: s.id, label: s.heading })), { id: "hoi-dap", label: "Hỏi đáp" }];
+  // Liên kết nội bộ: mọi cặp tuổi khác của hai tuổi này, để cặp nào cũng được nhiều trang trỏ tới.
+  const related = [a, ...(same ? [] : [b])].map((chi) => ({
+    chi,
+    others: conGiapPairsOf(chi.index).filter((p) => p.slug !== data.slug),
+  }));
 
   return (
     <article className="space-y-12 pt-8 md:pt-12">
@@ -117,6 +122,32 @@ export default async function ConGiapPairPage({ params }: PageProps<"/con-giap/c
       <Faq id="hoi-dap" title={`Hỏi đáp về ${pairName}`} items={faq} />
 
       <CrushCta title="Con giáp mới là một phần. Check thêm thần số học và cung hoàng đạo để biết hai bạn hợp bao nhiêu phần trăm." />
+
+      <section aria-labelledby="cap-khac" className="space-y-4 border-t border-line pt-8">
+        <h2 id="cap-khac" className="font-display text-xl font-semibold">
+          Cặp tuổi khác
+        </h2>
+        <div className="grid gap-6 md:grid-cols-2">
+          {related.map(({ chi, others }) => (
+            <div key={chi.slug}>
+              <p className="text-sm text-ink-muted">Tuổi {chi.name} và...</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {others.map((p) => (
+                  <li key={p.slug}>
+                    <Link
+                      href={`/con-giap/cap-doi/${p.slug}`}
+                      className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm transition-colors hover:border-accent"
+                    >
+                      {p.other.name}
+                      <span className="font-semibold text-accent tabular-nums">{p.score}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }
