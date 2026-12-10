@@ -6,6 +6,9 @@ import { Breadcrumb, CrushCta, Faq } from "@/components/kb-blocks";
 import type { SolarDate } from "@/lib/engines/types";
 import { birthYearsWithContent, colorsOfElement, getBirthYear, nguHanhContent, relationsOfChi } from "@/lib/kb/con-giap";
 import { pageSeo } from "@/lib/site";
+import { verdictOf } from "@/lib/engines/compatibility";
+import { birthYearMatch, DIA_CHI, tamTaiChis } from "@/lib/engines/can-chi";
+import { describeCan, describeMenh, OUTLOOK_YEARS, outlookOf, partnersOf, tamTaiRuns } from "@/lib/kb/xem-tuoi";
 
 export const dynamicParams = false;
 
@@ -57,6 +60,39 @@ export default async function BirthYearPage({ params }: PageProps<"/nam-sinh/[ye
     { label: "Tết năm " + year, value: fmt(tet) },
   ];
 
+  // Xem tuổi theo năm sinh cụ thể: mọi năm, quan hệ và điểm lấy từ engine.
+  const partners = partnersOf(year);
+  const others = partners.filter((p) => p.year !== year);
+  const ranked = [...others].sort((x, y) => y.score - x.score || Math.abs(x.year - year) - Math.abs(y.year - year));
+  const best = ranked.slice(0, 3);
+  const weakest = ranked.slice(-2).reverse();
+  const matchLine = (p: (typeof partners)[number]) =>
+    `${p.year} (${p.b.label}, ${p.chi.toLowerCase()}, ${describeMenh(p)}, ${p.score}/100)`;
+  const outlook = outlookOf(year);
+  const focus = outlook.find((o) => o.year === OUTLOOK_YEARS.focus)!;
+  const tamTaiNames = tamTaiChis(chi.index).map((k) => DIA_CHI[k].name);
+  const tamTaiSoon = tamTaiRuns(year, OUTLOOK_YEARS.focus)
+    .map(([y1, , y3]) => `${y1} đến ${y3} (${y1 - year + 1} đến ${y3 - year + 1} tuổi mụ)`)
+    .join(" và từ ");
+  // Mệnh và thiên can của từng năm so với mệnh, can của người sinh năm này: khác nhau giữa các năm sinh cùng con giáp.
+  const vsYear = (y: number) => birthYearMatch(year, y);
+  const focusVs = vsYear(OUTLOOK_YEARS.focus);
+  const flags = (o: (typeof outlook)[number]) =>
+    [
+      o.namTuoi && "Năm tuổi",
+      o.xungThaiTue && "Xung Thái Tuế",
+      o.tamTai && "Tam tai",
+      o.kimLau,
+      o.hopNam && `Năm ${o.relation.toLowerCase()}`,
+    ].filter(Boolean) as string[];
+  const weddingYears = outlook.filter((o) => !o.kimLau && !o.tamTai && o.age >= 18 && o.age <= 45).map((o) => `${o.year} (${o.age} tuổi mụ)`);
+  const focusNote = [
+    focus.namTuoi && `đây là năm tuổi của người tuổi ${chi.name}`,
+    focus.xungThaiTue && `năm ${focus.canChi.chi} xung với tuổi ${chi.name}, dân gian gọi là năm xung Thái Tuế`,
+    focus.hopNam && `năm ${focus.canChi.chi} ${focus.relation.toLowerCase()} với tuổi ${chi.name}, được xem là năm thuận`,
+    !focus.namTuoi && !focus.xungThaiTue && !focus.hopNam && `năm ${focus.canChi.chi} và tuổi ${chi.name} ${focus.relation === "Bình hoà" ? "bình hoà" : `thuộc quan hệ ${focus.relation.toLowerCase()}`}`,
+  ].filter(Boolean)[0];
+
   const faq = [
     {
       q: `Sinh năm ${year} mệnh gì?`,
@@ -78,6 +114,18 @@ export default async function BirthYearPage({ params }: PageProps<"/nam-sinh/[ye
     {
       q: `Sinh năm ${year} hợp tuổi gì?`,
       a: `Theo con giáp, tuổi ${chi.name} hợp với tuổi ${good} và dễ va chạm với tuổi ${hard}.`,
+    },
+    {
+      q: `Sinh năm ${year} năm ${focus.year} bao nhiêu tuổi?`,
+      a: `Năm ${focus.year} (${focus.canChi.label}), người sinh năm ${year} ${focus.age} tuổi mụ, tức tròn ${focus.age - 1} tuổi sau ngày sinh nhật.`,
+    },
+    {
+      q: `Tuổi ${canChi.label} có phạm Tam tai năm ${focus.year} không?`,
+      a: `${focus.tamTai ? "Có" : "Không"}, năm ${focus.year} người sinh năm ${year} ${focus.age} tuổi mụ và ${focus.tamTai ? "đang ở trong" : "không ở trong"} Tam tai. Đợt Tam tai gần nhất từ ${tamTaiSoon}.`,
+    },
+    {
+      q: `Sinh năm ${year} lấy vợ hoặc chồng sinh năm nào hợp?`,
+      a: `Xét cả con giáp, mệnh và thiên can, người sinh năm ${year} hợp nhất với người sinh năm ${best.map((p) => `${p.year} (${p.b.label})`).join(", ")}. Cặp cần vun đắp nhiều hơn là với người sinh năm ${weakest.map((p) => `${p.year} (${p.b.label})`).join(" và ")}.`,
     },
   ];
 
@@ -173,6 +221,130 @@ export default async function BirthYearPage({ params }: PageProps<"/nam-sinh/[ye
           </div>
         </section>
       )}
+
+      {data.canChiText && (
+        <section aria-labelledby="tinh-cach" className="space-y-4">
+          <h2 id="tinh-cach" className="font-display text-2xl font-semibold md:text-3xl">
+            Người tuổi {canChi.label} là người thế nào
+          </h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              ["Tính cách", data.canChiText.tinhCach],
+              ["Tình duyên", data.canChiText.tinhDuyen],
+              ["Công việc và tiền bạc", data.canChiText.suNghiep],
+            ].map(([title, body]) => (
+              <div key={title} className="panel p-6">
+                <h3 className="font-display text-xl font-semibold">{title}</h3>
+                <p className="mt-2 leading-relaxed text-ink-muted">{body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="hop-nam-sinh" className="space-y-4">
+        <h2 id="hop-nam-sinh" className="font-display text-2xl font-semibold md:text-3xl">
+          Sinh năm {year} hợp với người sinh năm nào
+        </h2>
+        <p className="max-w-[68ch] text-lg leading-relaxed text-ink-muted">
+          Xét ba lớp con giáp, mệnh nạp âm và thiên can giữa người sinh năm {year} ({canChi.label}, {canChi.napAm}) và người sinh từ {year - 6}{" "}
+          đến {year + 6}.
+        </p>
+        <p className="max-w-[68ch] leading-relaxed text-ink-muted">
+          Hợp nhất: {best.map(matchLine).join("; ")}. Cần vun đắp nhiều hơn: {weakest.map(matchLine).join("; ")}.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-line">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-surface-2 text-ink-muted">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">Năm sinh</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Tuổi</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Con giáp</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Mệnh</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Thiên can</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Độ hợp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {partners.map((p) => (
+                <tr key={p.year} className={p.year === year ? "bg-surface-2/50" : undefined}>
+                  <td className="px-4 py-3 font-semibold tabular-nums">
+                    {p.yearHref ? (
+                      <Link href={p.yearHref} className="text-accent hover:underline">
+                        {p.year}
+                      </Link>
+                    ) : (
+                      p.year
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {p.b.label} ({p.b.napAm})
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link href={`/con-giap/cap-doi/${p.pairSlug}`} className="text-accent hover:underline">
+                      {chi.name} {p.chi === "Cùng tuổi" ? "cùng tuổi" : `${p.b.chi}: ${p.chi.toLowerCase()}`}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">{describeMenh(p)}</td>
+                  <td className="px-4 py-3">{describeCan(p)}</td>
+                  <td className="px-4 py-3">
+                    <span className="font-semibold tabular-nums">{p.score}</span> <span className="text-ink-muted">{verdictOf(p.score)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="max-w-[68ch] text-sm leading-relaxed text-ink-muted">
+          Điểm gộp con giáp, mệnh và thiên can theo quan niệm dân gian, chỉ để tham khảo.
+        </p>
+      </section>
+
+      <section aria-labelledby="van-han" className="space-y-4">
+        <h2 id="van-han" className="font-display text-2xl font-semibold md:text-3xl">
+          Tuổi {canChi.label} từ {OUTLOOK_YEARS.from} đến {OUTLOOK_YEARS.to}: tuổi mụ, Tam tai, Kim lâu
+        </h2>
+        <p className="max-w-[68ch] text-lg leading-relaxed text-ink-muted">
+          Năm {focus.year} ({focus.canChi.label}, {focus.canChi.napAm}), người sinh năm {year} bước sang {focus.age} tuổi mụ; {focusNote}. Mệnh
+          của năm so với mệnh {canChi.element} của bạn: {describeMenh(focusVs)}; thiên can: {describeCan(focusVs)}.{" "}
+          {focus.tamTai ? `Năm ${focus.year} rơi vào Tam tai của tuổi ${chi.name}.` : `Năm ${focus.year} không phải năm Tam tai của tuổi ${chi.name}.`}{" "}
+          {focus.kimLau ? `Tuổi mụ ${focus.age} phạm ${focus.kimLau}.` : `Tuổi mụ ${focus.age} không phạm Kim lâu.`}
+        </p>
+        <p className="max-w-[68ch] leading-relaxed text-ink-muted">
+          Tam tai của tuổi {chi.name} rơi vào các năm {tamTaiNames.join(", ")}; với người sinh năm {year} là từ {tamTaiSoon}.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-line">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="bg-surface-2 text-ink-muted">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">Năm</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Can chi</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Tuổi mụ</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Mệnh năm và mệnh bạn</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Thiên can</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {outlook.map((o) => (
+                <tr key={o.year}>
+                  <td className="px-4 py-3 font-semibold tabular-nums">{o.year}</td>
+                  <td className="px-4 py-3">{o.canChi.label}</td>
+                  <td className="px-4 py-3 tabular-nums">{o.age}</td>
+                  <td className="px-4 py-3">{describeMenh(vsYear(o.year))}</td>
+                  <td className="px-4 py-3">{describeCan(vsYear(o.year))}</td>
+                  <td className="px-4 py-3 text-ink-muted">{flags(o).join(", ") || "Không phạm hạn lớn"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {weddingYears.length > 0 && (
+          <p className="max-w-[68ch] leading-relaxed text-ink-muted">
+            Nếu xem năm cưới theo tuổi mụ của cô dâu, nữ sinh năm {year} không phạm Kim lâu và không gặp Tam tai vào các năm {weddingYears.join(", ")}.
+          </p>
+        )}
+      </section>
 
       <Faq id="hoi-dap" title={`Hỏi đáp về người sinh năm ${year}`} items={faq} />
 

@@ -48,12 +48,16 @@ export const nguHanhContent = z
     thienCan: z.record(z.string(), text),
     /** Đoạn ngắn về từng nạp âm (khoá là tên nạp âm, vd. "Dương Liễu Mộc"). */
     napAm: z.record(z.string(), text),
+    /** Hồ sơ ngắn của từng tuổi trong vòng 60 can chi (khoá là tên can chi, vd. "Canh Ngọ"). */
+    canChi: z.record(z.string(), z.object({ tinhCach: text, tinhDuyen: text, suNghiep: text })).default({}),
   })
   .superRefine((c, ctx) => {
     for (const k of Object.keys(c.elements)) if (!elementBySlug(k)) ctx.addIssue({ code: "custom", message: `Không có hành ${k}` });
     for (const k of Object.keys(c.thienCan))
       if (!(THIEN_CAN as readonly string[]).includes(k)) ctx.addIssue({ code: "custom", message: `Không có can ${k}` });
     for (const k of Object.keys(c.napAm)) if (!NAP_AM.some(([n]) => n === k)) ctx.addIssue({ code: "custom", message: `Không có nạp âm ${k}` });
+    const labels = new Set(Array.from({ length: 60 }, (_, k) => canChiOfLunarYear(1984 + k).label));
+    for (const k of Object.keys(c.canChi)) if (!labels.has(k)) ctx.addIssue({ code: "custom", message: `Không có can chi ${k}` });
   })
   .parse(nguHanhJson);
 
@@ -232,6 +236,8 @@ export function getBirthYear(year: number) {
     previous: canChiOfLunarYear(year - 1),
     canText,
     napAmText,
+    /** Hồ sơ riêng của can chi này, nếu đã có. */
+    canChiText: nguHanhContent.canChi[cc.label] ?? null,
     elementSlug: ELEMENT_SLUGS[cc.element],
     hasConGiapPage: Boolean(conGiapContent.animals[cc.animalSlug]),
     hasElementPage: Boolean(nguHanhContent.elements[ELEMENT_SLUGS[cc.element]]),

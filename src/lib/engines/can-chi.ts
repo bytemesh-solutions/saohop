@@ -145,3 +145,96 @@ export const CAN_INFO: ReadonlyArray<{ element: NguHanh; yang: boolean }> = THIE
   element: (["Mộc", "Mộc", "Hỏa", "Hỏa", "Thổ", "Thổ", "Kim", "Kim", "Thủy", "Thủy"] as const)[i],
   yang: i % 2 === 0,
 }));
+
+/** Điểm hợp theo quan hệ hai mệnh nạp âm, dùng chung cho check crush và trang tra cứu. */
+export const ELEMENT_RELATION_SCORE: Record<ElementRelation, number> = {
+  "Bình hoà": 74,
+  "Sinh ra": 88,
+  "Được sinh": 88,
+  Khắc: 42,
+  "Bị khắc": 42,
+};
+
+// ---- Thiên can hợp xung ----
+
+export type CanRelation = "Cùng can" | "Ngũ hợp" | "Tương xung" | "Bình thường";
+
+/**
+ * Quan hệ giữa hai thiên can.
+ * Ngũ hợp: Giáp Kỷ, Ất Canh, Bính Tân, Đinh Nhâm, Mậu Quý (cách nhau 5).
+ * Tương xung: Giáp Canh, Ất Tân, Bính Nhâm, Đinh Quý (cách nhau 6, cùng âm dương, hành khắc nhau); Mậu Kỷ ở giữa nên không xung.
+ */
+export function canRelation(a: string, b: string): CanRelation {
+  const x = THIEN_CAN.indexOf(a as (typeof THIEN_CAN)[number]);
+  const y = THIEN_CAN.indexOf(b as (typeof THIEN_CAN)[number]);
+  if (x < 0 || y < 0) throw new Error(`Không có thiên can ${a} hoặc ${b}`);
+  if (x === y) return "Cùng can";
+  const d = Math.abs(x - y);
+  if (d === 5) return "Ngũ hợp";
+  if (d === 6 && Math.min(x, y) < 4) return "Tương xung";
+  return "Bình thường";
+}
+
+// ---- Hạn theo năm: tuổi mụ, năm tuổi, Thái Tuế, Tam tai, Kim lâu ----
+
+/** Tuổi mụ (tuổi âm) của người sinh năm âm lịch `birth` trong năm âm lịch `year`: năm sinh tính là 1 tuổi. */
+export const tuoiMu = (birth: number, year: number) => year - birth + 1;
+
+/**
+ * Ba năm Tam tai (theo chỉ số địa chi) của một tuổi. Mỗi nhóm tam hợp gặp Tam tai ở ba năm liền nhau,
+ * kết thúc ở năm có chi là "mộ" của nhóm (Sửu, Thìn, Mùi hoặc Tuất):
+ * Thân Tý Thìn: Dần Mão Thìn; Dần Ngọ Tuất: Thân Dậu Tuất; Tỵ Dậu Sửu: Hợi Tý Sửu; Hợi Mão Mùi: Tỵ Ngọ Mùi.
+ */
+export function tamTaiChis(chiIndex: number): [number, number, number] {
+  const group = [0, 4, 8].map((k) => mod(chiIndex + k, 12));
+  const tomb = group.find((c) => c % 3 === 1)!;
+  return [mod(tomb - 2, 12), mod(tomb - 1, 12), tomb];
+}
+
+export type KimLau = "Kim Lâu Thân" | "Kim Lâu Thê" | "Kim Lâu Tử" | "Kim Lâu Lục Súc";
+
+/** Kim lâu theo tuổi mụ: chia 9 dư 1 (Thân), 3 (Thê), 6 (Tử), 8 (Lục Súc); dư số khác thì không phạm. */
+export function kimLau(age: number): KimLau | null {
+  const r = mod(age, 9);
+  return r === 1 ? "Kim Lâu Thân" : r === 3 ? "Kim Lâu Thê" : r === 6 ? "Kim Lâu Tử" : r === 8 ? "Kim Lâu Lục Súc" : null;
+}
+
+/** Hạn của người sinh năm âm lịch `birth` trong năm âm lịch `year`. */
+export function yearOutlook(birth: number, year: number) {
+  const self = canChiOfLunarYear(birth);
+  const cc = canChiOfLunarYear(year);
+  const age = tuoiMu(birth, year);
+  const relation = chiRelation(self.chiIndex, cc.chiIndex);
+  return {
+    year,
+    canChi: cc,
+    age,
+    /** Năm tuổi: năm có cùng địa chi với tuổi. */
+    namTuoi: relation === "Cùng tuổi",
+    /** Xung Thái Tuế: năm có địa chi lục xung với tuổi. */
+    xungThaiTue: relation === "Lục xung",
+    /** Năm tam hợp hoặc lục hợp với tuổi. */
+    hopNam: relation === "Tam hợp" || relation === "Lục hợp",
+    relation,
+    tamTai: tamTaiChis(self.chiIndex).includes(cc.chiIndex),
+    kimLau: kimLau(age),
+  };
+}
+
+// ---- Hợp tuổi theo hai năm sinh cụ thể ----
+
+const CAN_RELATION_BONUS: Record<CanRelation, number> = { "Ngũ hợp": 6, "Tương xung": -6, "Cùng can": 0, "Bình thường": 0 };
+
+/**
+ * Xem hợp tuổi theo ba lớp của hai năm sinh: địa chi (con giáp), mệnh nạp âm và thiên can.
+ * Điểm = trung bình điểm con giáp và điểm mệnh, cộng hoặc trừ một chút theo thiên can.
+ */
+export function birthYearMatch(yearA: number, yearB: number) {
+  const a = canChiOfLunarYear(yearA);
+  const b = canChiOfLunarYear(yearB);
+  const chi = chiRelation(a.chiIndex, b.chiIndex);
+  const menh = elementRelation(a.element, b.element);
+  const can = canRelation(a.can, b.can);
+  const score = Math.max(0, Math.min(100, Math.round((CHI_RELATION_SCORE[chi] + ELEMENT_RELATION_SCORE[menh]) / 2) + CAN_RELATION_BONUS[can]));
+  return { a, b, chi, menh, can, score };
+}

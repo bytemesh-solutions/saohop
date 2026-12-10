@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canChiOfLunarYear, chiRelation, DIA_CHI, elementRelation } from "./can-chi";
+import { birthYearMatch, canChiOfLunarYear, canRelation, chiRelation, DIA_CHI, elementRelation, kimLau, tamTaiChis, yearOutlook } from "./can-chi";
 import { lunarNewYear } from "./lunar";
 
 const idx = (slug: string) => DIA_CHI.findIndex((c) => c.slug === slug);
@@ -70,5 +70,53 @@ describe("hành của can và chi", () => {
     expect(CHI_ELEMENT[idx("than")]).toBe("Kim");
     expect(CAN_INFO[THIEN_CAN.indexOf("Nhâm")]).toEqual({ element: "Thủy", yang: true });
     expect(CAN_INFO[THIEN_CAN.indexOf("Ất")]).toEqual({ element: "Mộc", yang: false });
+  });
+});
+
+describe("thiên can hợp xung", () => {
+  it("ngũ hợp, tương xung và Mậu Kỷ không xung", () => {
+    expect(canRelation("Giáp", "Kỷ")).toBe("Ngũ hợp");
+    expect(canRelation("Quý", "Mậu")).toBe("Ngũ hợp");
+    expect(canRelation("Giáp", "Canh")).toBe("Tương xung");
+    expect(canRelation("Quý", "Đinh")).toBe("Tương xung");
+    expect(canRelation("Mậu", "Giáp")).toBe("Bình thường");
+    expect(canRelation("Kỷ", "Ất")).toBe("Bình thường");
+    expect(canRelation("Nhâm", "Nhâm")).toBe("Cùng can");
+  });
+});
+
+describe("Tam tai và Kim lâu", () => {
+  const names = (xs: number[]) => xs.map((x) => DIA_CHI[x].name).join(" ");
+  it("Tam tai theo nhóm tam hợp", () => {
+    for (const slug of ["than", "ty", "thin"]) expect(names(tamTaiChis(idx(slug)))).toBe("Dần Mão Thìn");
+    for (const slug of ["dan", "ngo", "tuat"]) expect(names(tamTaiChis(idx(slug)))).toBe("Thân Dậu Tuất");
+    for (const slug of ["ty-ran", "dau", "suu"]) expect(names(tamTaiChis(idx(slug)))).toBe("Hợi Tý Sửu");
+    for (const slug of ["hoi", "mao", "mui"]) expect(names(tamTaiChis(idx(slug)))).toBe("Tỵ Ngọ Mùi");
+  });
+  it("Kim lâu theo tuổi mụ", () => {
+    expect(kimLau(19)).toBe("Kim Lâu Thân");
+    expect(kimLau(21)).toBe("Kim Lâu Thê");
+    expect(kimLau(24)).toBe("Kim Lâu Tử");
+    expect(kimLau(26)).toBe("Kim Lâu Lục Súc");
+    expect(kimLau(22)).toBeNull();
+    expect(kimLau(27)).toBeNull();
+  });
+  it("hạn theo năm", () => {
+    // Canh Ngọ 1990 trong năm Đinh Mùi 2027: 38 tuổi mụ, Ngọ Mùi lục hợp.
+    expect(yearOutlook(1990, 2027)).toMatchObject({ age: 38, relation: "Lục hợp", hopNam: true, tamTai: false, kimLau: null, namTuoi: false });
+    // Giáp Tý 1984: Tam tai các năm Dần Mão Thìn (2022, 2023, 2024), xung Thái Tuế năm Ngọ 2026.
+    expect([2022, 2023, 2024, 2025].map((y) => yearOutlook(1984, y).tamTai)).toEqual([true, true, true, false]);
+    expect(yearOutlook(1984, 2026)).toMatchObject({ xungThaiTue: true, age: 43 });
+    expect(yearOutlook(1984, 2032)).toMatchObject({ namTuoi: true, age: 49 });
+  });
+});
+
+describe("hợp tuổi theo năm sinh", () => {
+  it("cộng đủ ba lớp con giáp, mệnh, thiên can", () => {
+    // Giáp Tý và Ất Sửu: lục hợp, cùng Hải Trung Kim, can bình thường.
+    expect(birthYearMatch(1984, 1985)).toMatchObject({ chi: "Lục hợp", menh: "Bình hoà", can: "Bình thường", score: 83 });
+    // Canh Ngọ và Giáp Tý: lục xung, Thổ sinh Kim, Canh Giáp tương xung.
+    expect(birthYearMatch(1990, 1984)).toMatchObject({ chi: "Lục xung", menh: "Sinh ra", can: "Tương xung", score: 56 });
+    expect(birthYearMatch(1990, 1984).score).toBe(birthYearMatch(1984, 1990).score);
   });
 });

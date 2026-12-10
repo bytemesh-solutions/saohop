@@ -3,7 +3,7 @@
  * Điểm ở đây là "dữ liệu" để AI diễn giải, không phải do AI tự nghĩ ra.
  */
 
-import { CHI_RELATION_SCORE, chiRelation, NGU_HANH, type NguHanh } from "./can-chi";
+import { CHI_RELATION_SCORE, chiRelation, ELEMENT_RELATION_SCORE as E, NGU_HANH, type NguHanh } from "./can-chi";
 import { baseNumber } from "./numerology";
 import type { PersonProfile } from "./profile";
 import type { ZodiacSign } from "./zodiac";
@@ -122,11 +122,11 @@ function nguHanhCompat(a: PersonProfile, b: PersonProfile): CompatFactor {
   const y = NGU_HANH.indexOf(eb);
   const detail = `${a.canChi.napAm} (${ea}) & ${b.canChi.napAm} (${eb})`;
   const make = (relation: string, score: number): CompatFactor => ({ system: "ngu-hanh", relation, detail, score });
-  if (x === y) return make(`Bình hoà (${ea} và ${eb})`, 74);
-  if ((x + 1) % 5 === y) return make(`Tương sinh (${ea} sinh ${eb})`, 88);
-  if ((y + 1) % 5 === x) return make(`Tương sinh (${eb} sinh ${ea})`, 88);
-  if ((x + 2) % 5 === y) return make(`Tương khắc (${ea} khắc ${eb})`, 42);
-  return make(`Tương khắc (${eb} khắc ${ea})`, 42);
+  if (x === y) return make(`Bình hoà (${ea} và ${eb})`, E["Bình hoà"]);
+  if ((x + 1) % 5 === y) return make(`Tương sinh (${ea} sinh ${eb})`, E["Sinh ra"]);
+  if ((y + 1) % 5 === x) return make(`Tương sinh (${eb} sinh ${ea})`, E["Được sinh"]);
+  if ((x + 2) % 5 === y) return make(`Tương khắc (${ea} khắc ${eb})`, E.Khắc);
+  return make(`Tương khắc (${eb} khắc ${ea})`, E["Bị khắc"]);
 }
 
 // ---- Tổng hợp ----
