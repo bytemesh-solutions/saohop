@@ -6,6 +6,7 @@ import { ConGiapIcon } from "@/components/con-giap-icon";
 import { Breadcrumb, CrushCta, DeepSection, Faq, Toc } from "@/components/kb-blocks";
 import { verdictOf } from "@/lib/engines/compatibility";
 import { conGiapContent, conGiapPairsOf, conGiapPairSlugsWithContent, conGiapSlugsWithContent, getConGiapPair } from "@/lib/kb/con-giap";
+import { isConGiapPairIndexed } from "@/lib/kb/index-policy";
 import { pageSeo } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/con-giap/cap-doi/
     title: `${names} có hợp nhau không? Độ hợp ${score}/100`,
     description: article.summary,
     ...pageSeo(`/con-giap/cap-doi/${data.slug}`, { ownImage: true }),
-    robots: { index: conGiapContent.meta.reviewed },
+    robots: { index: conGiapContent.meta.reviewed && isConGiapPairIndexed(data.slug) },
   };
 }
 

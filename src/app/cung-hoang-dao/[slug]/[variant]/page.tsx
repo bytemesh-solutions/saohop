@@ -5,13 +5,13 @@ import { notFound } from "next/navigation";
 import { Breadcrumb, CrushCta, DeepSection, Faq, Toc } from "@/components/kb-blocks";
 import { ZodiacIcon } from "@/components/zodiac-icon";
 import { ZODIAC_SIGNS } from "@/lib/engines/zodiac";
-import { getZodiacVariant, zodiacContent, zodiacMatches, zodiacPairSlug, zodiacVariantLinks, zodiacVariantsContent } from "@/lib/kb";
+import { getZodiacVariant, zodiacContent, zodiacMatches, zodiacPairSlug, zodiacVariantLinks, zodiacVariantPages, zodiacVariantsContent } from "@/lib/kb";
 import { pageSeo } from "@/lib/site";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return ZODIAC_SIGNS.flatMap((s) => zodiacVariantLinks(s).map((l) => ({ slug: s.slug, variant: l.variant })));
+  return ZODIAC_SIGNS.flatMap((s) => zodiacVariantPages(s).map((l) => ({ slug: s.slug, variant: l.variant })));
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

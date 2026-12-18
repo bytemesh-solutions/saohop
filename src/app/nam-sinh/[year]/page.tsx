@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb, CrushCta, Faq } from "@/components/kb-blocks";
 import type { SolarDate } from "@/lib/engines/types";
 import { birthYearsWithContent, colorsOfElement, getBirthYear, nguHanhContent, relationsOfChi } from "@/lib/kb/con-giap";
+import { isBirthYearIndexed } from "@/lib/kb/index-policy";
 import { pageSeo } from "@/lib/site";
 import { verdictOf } from "@/lib/engines/compatibility";
 import { birthYearMatch, DIA_CHI, tamTaiChis } from "@/lib/engines/can-chi";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/nam-sinh/[year]">
     title: `Sinh năm ${year} mệnh gì, tuổi con gì? Tuổi ${canChi.label}, mệnh ${canChi.element}`,
     description: `Người sinh năm ${year} tuổi ${canChi.label} (con ${canChi.animal}), mệnh ${canChi.element} (${canChi.napAm}). Tết năm ${year} là ngày ${fmt(data.tet)}, xem hợp màu gì, hợp tuổi gì.`,
     ...pageSeo(`/nam-sinh/${year}`, { ownImage: true }),
-    robots: { index: nguHanhContent.meta.reviewed },
+    robots: { index: nguHanhContent.meta.reviewed && isBirthYearIndexed(year) },
   };
 }
 

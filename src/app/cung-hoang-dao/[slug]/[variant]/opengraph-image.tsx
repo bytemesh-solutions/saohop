@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getZodiacVariant, zodiacVariantLinks } from "@/lib/kb";
+import { getZodiacVariant, zodiacVariantPages } from "@/lib/kb";
 import { ZODIAC_SIGNS } from "@/lib/engines/zodiac";
 import { pageCardImage } from "@/lib/og/page-card";
 
@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 // Tạo sẵn ảnh cho mọi trang lúc build, giống generateStaticParams của page.
 export function generateStaticParams() {
-  return ZODIAC_SIGNS.flatMap((s) => zodiacVariantLinks(s).map((l) => ({ slug: s.slug, variant: l.variant })));
+  return ZODIAC_SIGNS.flatMap((s) => zodiacVariantPages(s).map((l) => ({ slug: s.slug, variant: l.variant })));
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

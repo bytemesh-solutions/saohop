@@ -103,12 +103,26 @@ export function Toc({ items }: { items: TocItem[] }) {
 }
 
 /** Một mục của bài viết chuyên sâu: tiêu đề, các đoạn văn và gạch đầu dòng nếu có */
-export function DeepSection({ id, heading, paragraphs, bullets }: { id: string; heading: string; paragraphs: string[]; bullets?: string[] }) {
+export function DeepSection({
+  id,
+  heading,
+  paragraphs,
+  bullets,
+  level = 2,
+}: {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  /** 3 khi mục này nằm trong một phần đã có tiêu đề h2. */
+  level?: 2 | 3;
+}) {
+  const Heading = level === 3 ? "h3" : "h2";
   return (
     <section aria-labelledby={id} className="scroll-mt-24 space-y-4">
-      <h2 id={id} className="font-display text-2xl font-semibold md:text-3xl">
+      <Heading id={id} className={`font-display font-semibold ${level === 3 ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"}`}>
         {heading}
-      </h2>
+      </Heading>
       {paragraphs.map((p) => (
         <p key={p} className=" text-lg leading-relaxed text-ink-muted">
           {p}

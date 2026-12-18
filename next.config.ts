@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { ZODIAC_SIGNS } from "./src/lib/engines/zodiac";
+import { isGenderMerged, mergedGenderHref } from "./src/lib/kb/index-policy";
 
 // Mỗi cặp cung chỉ có một URL chuẩn (cung đứng trước viết trước). URL ngược thứ tự chuyển hướng 301 về URL chuẩn.
 const zodiacPairRedirects = ZODIAC_SIGNS.flatMap((a) =>
@@ -8,6 +9,13 @@ const zodiacPairRedirects = ZODIAC_SIGNS.flatMap((a) =>
     destination: `/cung-hoang-dao/cap-doi/${a.slug}-va-${b.slug}`,
     permanent: true,
   })),
+);
+
+// Bài nam/nữ đã gộp vào trang cung: URL cũ chuyển hướng vĩnh viễn về đúng phần đó trong trang cung.
+const mergedGenderRedirects = ZODIAC_SIGNS.flatMap((s) =>
+  (["nam", "nu"] as const)
+    .filter((g) => isGenderMerged(s.slug, g))
+    .map((g) => ({ source: `/cung-hoang-dao/${s.slug}/${g}`, destination: mergedGenderHref(s.slug, g), permanent: true })),
 );
 
 const nextConfig: NextConfig = {
@@ -20,7 +28,7 @@ const nextConfig: NextConfig = {
     "/**/twitter-image": ["./assets/fonts/**", "./assets/zodiac/**", "./public/brand/logo-mark.svg"],
   },
   async redirects() {
-    return zodiacPairRedirects;
+    return [...zodiacPairRedirects, ...mergedGenderRedirects];
   },
 };
 

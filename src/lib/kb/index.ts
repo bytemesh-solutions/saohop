@@ -6,6 +6,7 @@
  */
 
 import { z } from "zod";
+import { isGenderMerged, mergedGenderHref } from "./index-policy";
 import { deepSchema, list, metaSchema, text } from "./schema";
 import { ELEMENT_ORDER, lifePathSlug, unorderedKey, zodiacPairSlug } from "./slugs";
 import lifePathJson from "@/content/life-path.json";
@@ -313,7 +314,10 @@ export function parseZodiacVariant(variant: string): { kind: ZodiacVariantKind; 
   return m ? { kind: "thang", month: Number(m[1]) } : null;
 }
 
-/** Các trang biến thể đã có nội dung của một cung, theo thứ tự nam, nữ, tháng đầu, tháng sau. */
+/**
+ * Các biến thể đã có nội dung của một cung, theo thứ tự nam, nữ, tháng đầu, tháng sau.
+ * Bài nam/nữ đã gộp (`merged`) không có trang riêng, đường dẫn trỏ tới phần tương ứng trong trang cung.
+ */
 export function zodiacVariantLinks(sign: ZodiacSign) {
   const v = zodiacVariantsContent.signs[sign.slug];
   if (!v) return [];
@@ -321,7 +325,22 @@ export function zodiacVariantLinks(sign: ZodiacSign) {
     { variant: "nam", kind: "nam" as const, label: zodiacVariantLabel(sign, "nam") },
     { variant: "nu", kind: "nu" as const, label: zodiacVariantLabel(sign, "nu") },
     ...zodiacMonths(sign).map((r) => ({ variant: `thang-${r.month}`, kind: "thang" as const, month: r.month, label: zodiacVariantLabel(sign, "thang", r.month) })),
-  ].map((l) => ({ ...l, href: `/cung-hoang-dao/${sign.slug}/${l.variant}` }));
+  ].map((l) => {
+    const merged = l.kind !== "thang" && isGenderMerged(sign.slug, l.kind);
+    return { ...l, merged, href: merged ? mergedGenderHref(sign.slug, l.kind) : `/cung-hoang-dao/${sign.slug}/${l.variant}` };
+  });
+}
+
+/** Các biến thể có trang riêng (bỏ bài nam/nữ đã gộp vào trang cung). */
+export const zodiacVariantPages = (sign: ZodiacSign) => zodiacVariantLinks(sign).filter((l) => !l.merged);
+
+/** Bài nam/nữ hiển thị ngay trong trang cung. */
+export function zodiacMergedGenders(sign: ZodiacSign) {
+  const v = zodiacVariantsContent.signs[sign.slug];
+  if (!v) return [];
+  return (["nam", "nu"] as const)
+    .filter((g) => isGenderMerged(sign.slug, g))
+    .map((g) => ({ id: g, label: zodiacVariantLabel(sign, g), article: v[g] }));
 }
 
 export function getZodiacVariant(slug: string, variant: string) {

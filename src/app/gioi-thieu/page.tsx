@@ -22,7 +22,7 @@ import { Breadcrumb, CrushCta } from "@/components/kb-blocks";
 import { Reveal } from "@/components/reveal";
 import { LIFE_PATH_NUMBERS } from "@/lib/engines/numerology";
 import { ZODIAC_SIGNS } from "@/lib/engines/zodiac";
-import { lifePathContent, ZODIAC_PAIRS, zodiacContent, zodiacPairsContent, zodiacVariantLinks, zodiacVariantsContent } from "@/lib/kb";
+import { lifePathContent, ZODIAC_PAIRS, zodiacContent, zodiacPairsContent, zodiacVariantPages, zodiacVariantsContent } from "@/lib/kb";
 import { conGiapContent, nguHanhContent } from "@/lib/kb/con-giap";
 import { SocialLinks } from "@/components/social-links";
 import { CONTACT_EMAIL, FOUNDER, FOUNDER_LINKS, pageSeo, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 // Số liệu lấy thẳng từ kho kiến thức để không bao giờ lệch với nội dung thật.
-const VARIANT_PAGES = ZODIAC_SIGNS.reduce((n, s) => n + zodiacVariantLinks(s).length, 0);
+const VARIANT_PAGES = ZODIAC_SIGNS.reduce((n, s) => n + zodiacVariantPages(s).length, 0);
 const STATS = [
   { value: ZODIAC_SIGNS.length, label: "cung hoàng đạo" },
   { value: VARIANT_PAGES, label: "bài theo giới tính và tháng sinh" },

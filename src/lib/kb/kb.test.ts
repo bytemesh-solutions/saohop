@@ -202,7 +202,7 @@ describe("cung theo tháng sinh và thập độ", () => {
 describe("trang cung theo giới tính và tháng sinh", () => {
   const pad = (n: number) => String(n).padStart(2, "0");
 
-  it("cả 12 cung đều có đủ 4 trang biến thể", () => {
+  it("cả 12 cung đều có đủ 4 bài biến thể", () => {
     for (const sign of ZODIAC_SIGNS) expect(zodiacVariantLinks(sign).length, sign.slug).toBe(4);
   });
 

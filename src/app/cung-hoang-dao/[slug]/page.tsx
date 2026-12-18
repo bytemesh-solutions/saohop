@@ -1,4 +1,4 @@
-import { IconArrowLeft, IconArrowRight, IconBulb, IconHeartHandshake } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight, IconBulb, IconHeartHandshake, IconInfoCircle } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +6,7 @@ import { Breadcrumb, CrushCta, DeepSection, Faq, Highlight, Toc, TraitColumns } 
 import { ZodiacIcon } from "@/components/zodiac-icon";
 import { zodiacAspect } from "@/lib/engines/compatibility";
 import { ZODIAC_SIGNS } from "@/lib/engines/zodiac";
-import { getZodiac, zodiacContent, zodiacMatches, zodiacPairSlug, zodiacVariantLinks, type ZodiacMatch } from "@/lib/kb";
+import { getZodiac, zodiacContent, zodiacMatches, zodiacMergedGenders, zodiacPairSlug, zodiacVariantLinks, type ZodiacMatch } from "@/lib/kb";
 import { pageSeo } from "@/lib/site";
 
 /** Nhóm các cung hợp nhất theo quan hệ góc chiếu: "Sư Tử và Nhân Mã (tam hợp...)" */
@@ -34,6 +34,23 @@ export async function generateMetadata({ params }: PageProps<"/cung-hoang-dao/[s
   };
 }
 
+/** Bài riêng về nam hoặc nữ của cung, gộp trong trang cung. */
+function GenderSection({ id, label, article }: ReturnType<typeof zodiacMergedGenders>[number]) {
+  return (
+    <section aria-labelledby={id} className="space-y-8">
+      <div className="space-y-4">
+        <h2 id={id} className="font-display scroll-mt-24 text-2xl font-semibold md:text-3xl">
+          {label}
+        </h2>
+        <p className="text-lg leading-relaxed">{article.summary}</p>
+      </div>
+      {article.deep.sections.map((s) => (
+        <DeepSection key={s.id} {...s} id={`${id}-${s.id}`} level={3} />
+      ))}
+    </section>
+  );
+}
+
 export default async function ZodiacPage({ params }: PageProps<"/cung-hoang-dao/[slug]">) {
   const data = getZodiac((await params).slug);
   if (!data) notFound();
@@ -45,6 +62,7 @@ export default async function ZodiacPage({ params }: PageProps<"/cung-hoang-dao/
   const next = ZODIAC_SIGNS[(sign.index + 1) % 12];
   const deep = entry.deep;
   const variants = zodiacVariantLinks(sign);
+  const genders = zodiacMergedGenders(sign);
   const [from, to] = dateRange.split(" - ");
   const [firstGroup, ...otherGroups] = matchGroups(best);
   const faq = [
@@ -57,10 +75,12 @@ export default async function ZodiacPage({ params }: PageProps<"/cung-hoang-dao/
       a: `Xét theo góc chiếu, ${sign.name} hợp nhất với ${firstGroup}${otherGroups.length ? `, tiếp theo là ${otherGroups.join(", ")}` : ""}. Độ hợp thật sự còn tùy vào nhiều yếu tố khác, khi check crush Sao Hợp tính thêm thần số học và con giáp.`,
     },
     ...(deep?.faq ?? []),
+    ...genders.flatMap((g) => g.article.deep.faq),
   ];
   const toc = deep
     ? [
         ...deep.sections.map((s) => ({ id: s.id, label: s.heading })),
+        ...genders.map((g) => ({ id: g.id, label: g.label })),
         { id: "hop", label: `${sign.name} hợp với cung nào` },
         { id: "hoi-dap", label: "Hỏi đáp" },
       ]
@@ -132,6 +152,17 @@ export default async function ZodiacPage({ params }: PageProps<"/cung-hoang-dao/
         </>
       ) : (
         <Highlight title={`${sign.name} khi yêu`}>{entry.inLove}</Highlight>
+      )}
+
+      {genders.map((g) => (
+        <GenderSection key={g.id} {...g} />
+      ))}
+      {genders.length > 0 && (
+        <p className="flex max-w-[65ch] gap-2 text-sm text-ink-muted">
+          <IconInfoCircle size={18} stroke={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+          Giới tính không quyết định tính cách. Phần này mô tả những nét của cung {sign.name} thường được nhắc tới ở {genders.map((g) => (g.id === "nam" ? "nam" : "nữ")).join(" và ")}, mỗi
+          người vẫn có cách thể hiện riêng.
+        </p>
       )}
 
       <section aria-labelledby="hop" className="scroll-mt-24 space-y-4">
